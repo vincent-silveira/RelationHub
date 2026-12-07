@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class UserRepository {
     @PersistenceContext
-    EntityManager userEntityManager;
+    private EntityManager userEntityManager;
 
     public void saveUser(User user){
         userEntityManager.persist(user);
