@@ -51,7 +51,7 @@ public class ResourceController {
         response.setCollectionId(collectionId);
         response.setId(id);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping(value = "/{id}")
@@ -67,7 +67,7 @@ public class ResourceController {
         response.setCollectionId(collectionId);
         response.setId(id);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping( value = "/{id}")
@@ -78,7 +78,7 @@ public class ResourceController {
 
         ResourceFetchResponseDTO response = resourceService.findResourceById(id, collectionId, userId);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping
@@ -88,7 +88,7 @@ public class ResourceController {
 
         List<ResourceFetchResponseDTO> response = resourceService.findAllResources(collectionId, userId);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
 }
