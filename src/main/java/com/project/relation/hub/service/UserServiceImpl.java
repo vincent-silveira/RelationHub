@@ -1,5 +1,6 @@
 package com.project.relation.hub.service;
 
+import com.project.relation.hub.exception.custom.UserNotFoundException;
 import com.project.relation.hub.dto.user.UserFetchResponseDTO;
 import com.project.relation.hub.dto.user.UserSaveRequestDTO;
 import com.project.relation.hub.dto.user.UserUpdateRequestDTO;
@@ -35,7 +36,7 @@ public class UserServiceImpl implements UserService{
         User fetchedUser = userRepository.findUser(id);
 
         if(fetchedUser == null)
-            throw new RuntimeException("User with id: " + id + " not found");
+            throw new UserNotFoundException("User with id: " + id + " not found");
 
         fetchedUser.setName(userDTO.getName());
         fetchedUser.setEmail(userDTO.getEmail());
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService{
     public UserFetchResponseDTO findUser(Long id) {
         User fetchedUser = userRepository.findUser(id);
         if(fetchedUser == null)
-            throw new RuntimeException("User with id: " + id + " not found");
+            throw new UserNotFoundException("User with id: " + id + " not found");
         return userMapper.toResponseDTO(fetchedUser);
     }
 }

@@ -1,5 +1,7 @@
 package com.project.relation.hub.service;
 
+import com.project.relation.hub.exception.custom.CollectionNotFoundException;
+import com.project.relation.hub.exception.custom.ResourceNotFoundException;
 import com.project.relation.hub.dto.resource.ResourceFetchResponseDTO;
 import com.project.relation.hub.dto.resource.ResourceSaveRequestDTO;
 import com.project.relation.hub.dto.resource.ResourceUpdateRequestDTO;
@@ -37,7 +39,7 @@ public class ResourceServiceImpl implements ResourceService{
                 .findCollectionById(collectionId, userId);
 
         if(collection == null)
-            throw new RuntimeException("Collection with id: " + collectionId + " not found");
+            throw new CollectionNotFoundException("Collection with id: " + collectionId + " not found");
 
         Resource resource = resourceMapper.toEntity(dto);
         resource.setCollection(collection);
@@ -54,7 +56,7 @@ public class ResourceServiceImpl implements ResourceService{
         Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
 
         if(resource == null){
-            throw new RuntimeException("Resource with id: " + id + " not found");
+            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
         }
 
         resource.setTitle(dto.getTitle());
@@ -69,7 +71,7 @@ public class ResourceServiceImpl implements ResourceService{
         Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
 
         if(resource == null){
-            throw new RuntimeException("Resource with id: " + id + " not found");
+            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
         }
 
         resourceRepository.deleteResource(resource);
@@ -81,7 +83,7 @@ public class ResourceServiceImpl implements ResourceService{
         Resource resource = resourceRepository.findResourceById(id, collectionId, userId);
 
         if(resource == null){
-            throw new RuntimeException("Resource with id: " + id + " not found");
+            throw new ResourceNotFoundException("Resource with id: " + id + " not found");
         }
 
         return resourceMapper.toResponseDTO(resource);

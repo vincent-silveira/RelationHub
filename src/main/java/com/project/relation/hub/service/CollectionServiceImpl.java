@@ -3,6 +3,8 @@ package com.project.relation.hub.service;
 import com.project.relation.hub.dto.collection.CollectionFetchResponseDTO;
 import com.project.relation.hub.dto.collection.CollectionSaveRequestDTO;
 import com.project.relation.hub.dto.collection.CollectionUpdateRequestDTO;
+import com.project.relation.hub.exception.custom.CollectionNotFoundException;
+import com.project.relation.hub.exception.custom.UserNotFoundException;
 import com.project.relation.hub.entity.Collection;
 import com.project.relation.hub.entity.User;
 import com.project.relation.hub.mapper.CollectionMapper;
@@ -11,7 +13,6 @@ import com.project.relation.hub.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -36,7 +37,7 @@ public class CollectionServiceImpl implements CollectionService{
         User user = userRepository.findUser(userId);
 
         if(user == null)
-            throw new RuntimeException("User with id: " + userId + " not found");
+            throw new UserNotFoundException("User with id: " + userId + " not found");
 
         Collection collection = collectionMapper.toSaveEntity(dto);
         collection.setUser(user);
@@ -50,7 +51,7 @@ public class CollectionServiceImpl implements CollectionService{
         Collection collection = collectionRepository.findCollectionById(id, userId);
 
         if(collection == null)
-            throw new RuntimeException("Collection with id: " + id + " not found");
+            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
 
         collection.setName(dto.getName());
         collection.setDescription(dto.getDescription());
@@ -62,7 +63,7 @@ public class CollectionServiceImpl implements CollectionService{
         Collection collection = collectionRepository.findCollectionById(id, userId);
 
         if(collection == null)
-            throw new RuntimeException("Collection with id: " + id + " not found");
+            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
 
         collectionRepository.deleteCollection(collection);
     }
@@ -73,7 +74,7 @@ public class CollectionServiceImpl implements CollectionService{
         Collection collection = collectionRepository.findCollectionById(id, userId);
 
         if(collection == null)
-            throw new RuntimeException("Collection with id: " + id + " not found");
+            throw new CollectionNotFoundException("Collection with id: " + id + " not found");
 
         return collectionMapper.toResponseDTO(collection);
     }
