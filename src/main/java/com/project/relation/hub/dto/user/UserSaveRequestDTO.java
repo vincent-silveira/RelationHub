@@ -16,6 +16,10 @@ public class UserSaveRequestDTO {
     @NotBlank( message = "Name cannot be empty")
     @Size(min = 2, max = 100,
             message = "Name must contain between 2 and 100 characters")
+    @Pattern(
+            regexp = "^[a-zA-Z]+([ '-][a-zA-Z]+)*$",
+            message = "Name can only contain letters, spaces, hyphens and apostrophes"
+    )
     private String name;
 
     @NotBlank (message = "Email cannot be empty")
