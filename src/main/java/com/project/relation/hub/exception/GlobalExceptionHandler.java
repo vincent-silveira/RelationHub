@@ -1,0 +1,116 @@
+package com.project.relation.hub.exception;
+
+import com.project.relation.hub.dto.exception.ErrorResponseDTO;
+import com.project.relation.hub.exception.custom.CollectionNotFoundException;
+import com.project.relation.hub.exception.custom.ResourceNotFoundException;
+import com.project.relation.hub.exception.custom.UserNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request){
+
+        Map<String, List<String>> errors = new LinkedHashMap<>();
+
+        List<FieldError> errorList = ex.getBindingResult().getFieldErrors();
+        for(FieldError error: errorList){
+            String field = error.getField();
+            String message = error.getDefaultMessage();
+
+            if (!errors.containsKey(field)) {
+                errors.put(field, new ArrayList<>());
+            }
+
+            errors.get(field).add(message);
+        }
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.BAD_REQUEST.value());
+        errorResponse.setError("Bad Request");
+        errorResponse.setMessage("Validation failed");
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setValidationErrors(errors);
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUserNotFoundException(
+            UserNotFoundException ex,
+            HttpServletRequest request){
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
+        errorResponse.setError("User Not Found");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+
+    }
+
+    @ExceptionHandler(CollectionNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCollectionNotFoundException(
+            CollectionNotFoundException ex,
+            HttpServletRequest request){
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
+        errorResponse.setError("Collection Not Found");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCollectionNotFoundException(
+            ResourceNotFoundException ex,
+            HttpServletRequest request){
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
+        errorResponse.setError("Resource Not Found");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDTO> handleException(
+            Exception ex,
+            HttpServletRequest request){
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        errorResponse.setError("An unexpected error occurred");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+
+    }
+}
