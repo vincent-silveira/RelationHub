@@ -7,6 +7,7 @@ import com.project.relation.hub.exception.custom.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,15 +22,31 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException ex,
+            HttpServletRequest request) {
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.BAD_REQUEST.value());
+        errorResponse.setError("Invalid Request Format");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException ex,
-            HttpServletRequest request){
+            HttpServletRequest request) {
 
         Map<String, List<String>> errors = new LinkedHashMap<>();
 
         List<FieldError> errorList = ex.getBindingResult().getFieldErrors();
-        for(FieldError error: errorList){
+        for (FieldError error : errorList) {
             String field = error.getField();
             String message = error.getDefaultMessage();
 
@@ -54,7 +71,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponseDTO> handleUserNotFoundException(
             UserNotFoundException ex,
-            HttpServletRequest request){
+            HttpServletRequest request) {
 
         ErrorResponseDTO errorResponse = new ErrorResponseDTO();
         errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
@@ -70,7 +87,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CollectionNotFoundException.class)
     public ResponseEntity<ErrorResponseDTO> handleCollectionNotFoundException(
             CollectionNotFoundException ex,
-            HttpServletRequest request){
+            HttpServletRequest request) {
 
         ErrorResponseDTO errorResponse = new ErrorResponseDTO();
         errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
@@ -85,7 +102,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponseDTO> handleCollectionNotFoundException(
             ResourceNotFoundException ex,
-            HttpServletRequest request){
+            HttpServletRequest request) {
 
         ErrorResponseDTO errorResponse = new ErrorResponseDTO();
         errorResponse.setStatus(HttpStatus.NOT_FOUND.value());
@@ -101,7 +118,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleException(
             Exception ex,
-            HttpServletRequest request){
+            HttpServletRequest request) {
 
         ErrorResponseDTO errorResponse = new ErrorResponseDTO();
         errorResponse.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
