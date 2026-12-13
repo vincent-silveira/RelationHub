@@ -2,6 +2,7 @@ package com.project.relation.hub.exception;
 
 import com.project.relation.hub.dto.exception.ErrorResponseDTO;
 import com.project.relation.hub.exception.custom.CollectionNotFoundException;
+import com.project.relation.hub.exception.custom.EmailAlreadyExistsException;
 import com.project.relation.hub.exception.custom.ResourceNotFoundException;
 import com.project.relation.hub.exception.custom.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -112,6 +113,23 @@ public class GlobalExceptionHandler {
         errorResponse.setTimestamp(LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+
+    }
+
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponseDTO> handleEmailAlreadyExistsException(
+            EmailAlreadyExistsException ex,
+            HttpServletRequest request) {
+
+        ErrorResponseDTO errorResponse = new ErrorResponseDTO();
+        errorResponse.setStatus(HttpStatus.CONFLICT.value());
+        errorResponse.setError("Conflict");
+        errorResponse.setMessage(ex.getMessage());
+        errorResponse.setPath(request.getRequestURI());
+        errorResponse.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
 
     }
 

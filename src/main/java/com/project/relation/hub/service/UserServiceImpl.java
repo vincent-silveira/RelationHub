@@ -1,5 +1,6 @@
 package com.project.relation.hub.service;
 
+import com.project.relation.hub.exception.custom.EmailAlreadyExistsException;
 import com.project.relation.hub.exception.custom.UserNotFoundException;
 import com.project.relation.hub.dto.user.UserFetchResponseDTO;
 import com.project.relation.hub.dto.user.UserSaveRequestDTO;
@@ -26,6 +27,12 @@ public class UserServiceImpl implements UserService{
     @Override
     @Transactional
     public void saveUser(UserSaveRequestDTO userDTO) {
+
+        boolean emailExists = userRepository.emailExists(userDTO.getEmail());
+
+        if(emailExists)
+            throw new EmailAlreadyExistsException("Email already exists");
+
         User user = userMapper.toSaveEntity(userDTO);
         userRepository.saveUser(user);
     }
